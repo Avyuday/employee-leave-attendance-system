@@ -1,0 +1,11 @@
+body { background: #f4f6fb; }
+.navbar-brand { font-weight: 600; letter-spacing: .2px; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
+.stat-card .value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.stat-card .label { color: #667085; font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+.table > :not(caption) > * > * { padding: .65rem .75rem; }
+.bar-track { background: #e9ecf3; border-radius: 6px; height: 14px; }
+.bar-fill { height: 14px; border-radius: 6px; transition: width .4s ease; }
+.toast-area { position: fixed; top: 70px; right: 16px; z-index: 2000; width: 340px; max-width: 90vw; }
+.map-frame { width: 100%; height: 320px; border: 0; border-radius: .5rem; }
+.invalid-feedback { display: block; }

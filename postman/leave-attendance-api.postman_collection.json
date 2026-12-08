@@ -1,0 +1,1610 @@
+{
+  "info": {
+    "name": "Employee Leave and Attendance Administration API",
+    "description": "Run the folders in order (or use the Collection Runner). Every request contains tests. Requests named RULE or INVALID INPUT demonstrate rejected operations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "suffix",
+      "value": ""
+    },
+    {
+      "key": "deptId",
+      "value": ""
+    },
+    {
+      "key": "empId",
+      "value": ""
+    },
+    {
+      "key": "ltId",
+      "value": ""
+    },
+    {
+      "key": "lrId",
+      "value": ""
+    },
+    {
+      "key": "lrId2",
+      "value": ""
+    },
+    {
+      "key": "attId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Departments",
+      "item": [
+        {
+          "name": "Create department (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentCode\": \"PM{{suffix}}\",\n  \"departmentName\": \"Postman Dept {{suffix}}\",\n  \"location\": \"Koramangala, Bengaluru, Karnataka\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"suffix\")) { pm.collectionVariables.set(\"suffix\", String(Date.now()).slice(-6)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"deptId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List departments (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search departments (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/departments?q=engineering&active=true"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get department by id (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/departments/{{deptId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update department (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/departments/{{deptId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentCode\": \"PM{{suffix}}\",\n  \"departmentName\": \"Postman Dept Updated\",\n  \"location\": \"Whitefield, Bengaluru, Karnataka\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "INVALID INPUT - blank code and name (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentCode\": \"\",\n  \"departmentName\": \"\",\n  \"location\": \"\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });",
+                  "pm.test(\"Field-level messages returned\", function () { const f = pm.response.json().fieldErrors; pm.expect(f).to.have.property(\"departmentCode\"); pm.expect(f).to.have.property(\"departmentName\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DUPLICATE code (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/departments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentCode\": \"PM{{suffix}}\",\n  \"departmentName\": \"Duplicate\",\n  \"location\": \"Pune\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "NOT FOUND (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/departments/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 Employees",
+      "item": [
+        {
+          "name": "Create employee (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"PE{{suffix}}\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"email\": \"postman{{suffix}}@example.com\",\n  \"phone\": \"+919800000001\",\n  \"designation\": \"QA Analyst\",\n  \"joiningDate\": \"2024-01-15\",\n  \"departmentId\": \"{{deptId}}\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"empId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List employees (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter employees by department (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees?departmentId={{deptId}}&status=ACTIVE"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get employee by id (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees/{{empId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update employee (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/employees/{{empId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"PE{{suffix}}\",\n  \"firstName\": \"Postman\",\n  \"lastName\": \"Tester\",\n  \"email\": \"postman{{suffix}}@example.com\",\n  \"phone\": \"+919800000002\",\n  \"designation\": \"Senior QA Analyst\",\n  \"joiningDate\": \"2024-01-15\",\n  \"departmentId\": \"{{deptId}}\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Leave balance of employee (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/employees/{{empId}}/leave-balance?year=2027"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "INVALID INPUT - bad email, missing name, future date (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"X\",\n  \"firstName\": \"\",\n  \"lastName\": \"Tester\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"abc\",\n  \"designation\": \"\",\n  \"joiningDate\": \"2099-01-01\",\n  \"departmentId\": \"{{deptId}}\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });",
+                  "pm.test(\"Multiple field errors\", function () { pm.expect(Object.keys(pm.response.json().fieldErrors).length).to.be.above(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DUPLICATE email (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"PX{{suffix}}\",\n  \"firstName\": \"Dup\",\n  \"lastName\": \"Email\",\n  \"email\": \"postman{{suffix}}@example.com\",\n  \"phone\": \"\",\n  \"designation\": \"Tester\",\n  \"joiningDate\": \"2024-01-15\",\n  \"departmentId\": \"{{deptId}}\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 Leave types",
+      "item": [
+        {
+          "name": "Create leave type - quota 3 days (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveCode\": \"PL{{suffix}}\",\n  \"leaveName\": \"Postman Leave {{suffix}}\",\n  \"annualQuota\": 3,\n  \"description\": \"Small quota to demonstrate the capacity rule\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ltId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List leave types (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/leave-types"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get leave type by id (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/leave-types/{{ltId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update leave type (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-types/{{ltId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveCode\": \"PL{{suffix}}\",\n  \"leaveName\": \"Postman Leave Updated\",\n  \"annualQuota\": 3,\n  \"description\": \"Updated\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "INVALID INPUT - quota 0, blank name (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveCode\": \"ZZ\",\n  \"leaveName\": \"\",\n  \"annualQuota\": 0,\n  \"description\": \"\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DUPLICATE code (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveCode\": \"PL{{suffix}}\",\n  \"leaveName\": \"Duplicate\",\n  \"annualQuota\": 5,\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 Leave requests (business rules)",
+      "item": [
+        {
+          "name": "Create leave request - 2 working days (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"leaveTypeId\": \"{{ltId}}\",\n  \"fromDate\": \"2027-03-01\",\n  \"toDate\": \"2027-03-02\",\n  \"reason\": \"Family function\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"lrId\", pm.response.json().id);",
+                  "pm.test(\"Status is PENDING and 2 days\", function () { const b = pm.response.json(); pm.expect(b.status).to.eql(\"PENDING\"); pm.expect(b.totalDays).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List leave requests (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/leave-requests?employeeId={{empId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get leave request by id (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit PENDING request (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"leaveTypeId\": \"{{ltId}}\",\n  \"fromDate\": \"2027-03-01\",\n  \"toDate\": \"2027-03-02\",\n  \"reason\": \"Family function (updated reason)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: OVERLAPPING dates (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"leaveTypeId\": \"{{ltId}}\",\n  \"fromDate\": \"2027-03-02\",\n  \"toDate\": \"2027-03-03\",\n  \"reason\": \"Overlaps the first request\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: INSUFFICIENT BALANCE - quota 3, 2 booked + 2 requested (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"leaveTypeId\": \"{{ltId}}\",\n  \"fromDate\": \"2027-03-04\",\n  \"toDate\": \"2027-03-05\",\n  \"reason\": \"Would exceed the quota\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: toDate before fromDate (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"leaveTypeId\": \"{{ltId}}\",\n  \"fromDate\": \"2027-04-10\",\n  \"toDate\": \"2027-04-05\",\n  \"reason\": \"Dates reversed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "INVALID INPUT - missing fields (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": null,\n  \"leaveTypeId\": null,\n  \"fromDate\": null,\n  \"toDate\": null,\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: approve without reviewer name (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve request (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"reviewedBy\": \"Anita Rao\",\n  \"reviewRemarks\": \"Approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status is APPROVED\", function () { pm.expect(pm.response.json().status).to.eql(\"APPROVED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: APPROVED -> REJECTED is not allowed (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\",\n  \"reviewedBy\": \"Anita Rao\",\n  \"reviewRemarks\": \"Too late\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: cannot DELETE an APPROVED request (422)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel the approved request (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\",\n  \"reviewRemarks\": \"Plans changed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create another PENDING request for the delete test (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leave-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"leaveTypeId\": \"{{ltId}}\",\n  \"fromDate\": \"2027-03-08\",\n  \"toDate\": \"2027-03-08\",\n  \"reason\": \"One day off\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"lrId2\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete PENDING request (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/leave-requests/{{lrId2}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 Attendance (business rules)",
+      "item": [
+        {
+          "name": "Mark attendance (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"attendanceDate\": \"2026-11-30\",\n  \"checkIn\": \"09:05\",\n  \"checkOut\": \"17:40\",\n  \"attendanceStatus\": \"PRESENT\",\n  \"remarks\": \"On time\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"attId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List attendance of employee (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/attendance?employeeId={{empId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List attendance for a month (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/attendance?employeeId={{empId}}&month=2026-11"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get attendance by id (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/attendance/{{attId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Correct attendance (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance/{{attId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"attendanceDate\": \"2026-11-30\",\n  \"checkIn\": \"09:00\",\n  \"checkOut\": \"17:45\",\n  \"attendanceStatus\": \"PRESENT\",\n  \"remarks\": \"Corrected times\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: DUPLICATE employee + date (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"attendanceDate\": \"2026-11-30\",\n  \"checkIn\": \"09:00\",\n  \"attendanceStatus\": \"PRESENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "INVALID INPUT - missing employee and status (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": null,\n  \"attendanceDate\": \"2026-11-27\",\n  \"attendanceStatus\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: check-out before check-in (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"attendanceDate\": \"2026-11-27\",\n  \"checkIn\": \"18:00\",\n  \"checkOut\": \"09:00\",\n  \"attendanceStatus\": \"PRESENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: ON_LEAVE without an approved leave (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/attendance",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{empId}}\",\n  \"attendanceDate\": \"2026-11-26\",\n  \"attendanceStatus\": \"ON_LEAVE\",\n  \"remarks\": \"No approved request\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 Reports",
+      "item": [
+        {
+          "name": "Dashboard summary (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Monthly summary (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/monthly?year=2026&month=11"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Monthly summary - invalid month (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/monthly?year=2026&month=13"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7 Dependants rule and clean-up",
+      "item": [
+        {
+          "name": "RULE: delete department that has employees (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/departments/{{deptId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: delete employee that has history (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/employees/{{empId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "RULE: delete leave type used by requests (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/leave-types/{{ltId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body has the standard shape\", function () { const b = pm.response.json(); pm.expect(b).to.have.property(\"status\"); pm.expect(b).to.have.property(\"message\"); pm.expect(b).to.have.property(\"fieldErrors\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clean-up: delete attendance (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/attendance/{{attId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clean-up: delete cancelled leave request (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/leave-requests/{{lrId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clean-up: delete employee (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/employees/{{empId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clean-up: delete leave type (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/leave-types/{{ltId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clean-up: delete department (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/departments/{{deptId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Run these last. The first three prove that records with dependants cannot be deleted; the rest remove the test data."
+    }
+  ]
+}
